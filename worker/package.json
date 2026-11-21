@@ -1,0 +1,15 @@
+{
+  "name": "news-feed-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config ../wrangler.jsonc",
+    "migrate:local": "wrangler d1 migrations apply DB --local --config ../wrangler.jsonc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20260702.1",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.86.0"
+  }
+}

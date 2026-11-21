@@ -18,3 +18,5 @@ node_modules/
 
 # Wrangler (Cloudflare) local state
 .wrangler/
+
+.dev.vars
