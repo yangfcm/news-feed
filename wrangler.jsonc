@@ -1,5 +1,14 @@
 {
   "name": "news-feed",
   "main": "worker/src/index.ts",
-  "compatibility_date": "2026-05-03"
+  "compatibility_date": "2026-05-03",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "news-feed",
+      // 部署前换成 `wrangler d1 create news-feed` 给出的 id。本地开发用这个占位值就行。
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "worker/migrations"
+    }
+  ]
 }
