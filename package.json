@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev:api": "npm run dev --prefix worker",
-    "db:migrate:local": "npm run migrate:local --prefix worker"
+    "db:migrate:local": "npm run migrate:local --prefix worker",
+    "test": "npm test --prefix worker"
   }
 }
