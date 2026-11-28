@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { SignJWT } from "jose";
 import { InvalidTokenError, verifyIdToken } from "../src/token.ts";
-import { claims, PROJECT, signingKey } from "./helpers.ts";
+import { claims, PROJECT, signingKey, unsigned } from "./helpers.ts";
 
 const now = () => Math.floor(Date.now() / 1000);
 const rejects = (promise: Promise<unknown>) =>
@@ -54,6 +54,26 @@ describe("verifyIdToken", async () => {
     await rejects(verify(token));
   });
 
+  it("rejects something that isn't a token", () =>
+    rejects(verify("not-a-token")));
+  it("rejects an unsigned token, which only the emulator issues", () =>
+    rejects(verify(unsigned(claims()))));
+});
+
+describe("verifyIdToken, emulator mode", async () => {
+  const { sign } = await signingKey();
+  const verify = (token: string) =>
+    verifyIdToken(token, { projectId: PROJECT, emulator: true });
+
+  it("accepts an unsigned token with valid claims", async () => {
+    assert.equal((await verify(unsigned(claims()))).subject, "uid-1");
+  });
+  it("still checks the audience", () =>
+    rejects(verify(unsigned(claims({ aud: "other" })))));
+  it("still checks expiry", () =>
+    rejects(verify(unsigned(claims({ exp: now() - 3600 })))));
+  it("rejects a signed token, which the emulator never issues", async () =>
+    rejects(verify(await sign(claims()))));
   it("rejects something that isn't a token", () =>
     rejects(verify("not-a-token")));
 });
