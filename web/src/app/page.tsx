@@ -1,11 +1,6 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { authConfigured, firebaseConfig } from "@/lib/firebase-config";
+import { AuthStatus } from "@/components/auth-status";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { authConfigured } from "@/lib/firebase-config";
 
 export default function Home() {
   return (
@@ -13,18 +8,12 @@ export default function Home() {
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">News Feed</CardTitle>
-          <CardDescription>
-            Accounts are coming in the next lessons.
-          </CardDescription>
         </CardHeader>
-        <CardContent className="text-sm">
+        <CardContent>
           {authConfigured ? (
-            <p>
-              Firebase is configured for project{" "}
-              <span className="font-medium">{firebaseConfig.projectId}</span>.
-            </p>
+            <AuthStatus />
           ) : (
-            <p className="text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Firebase isn&apos;t configured. Fill in web/.env.local.
             </p>
           )}
