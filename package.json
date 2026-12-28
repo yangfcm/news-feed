@@ -2,6 +2,7 @@
   "name": "news-feed",
   "private": true,
   "scripts": {
+    "dev": "npm run dev --prefix web",
     "dev:api": "npm run dev --prefix worker",
     "db:migrate:local": "npm run migrate:local --prefix worker",
     "test": "npm test --prefix worker"
