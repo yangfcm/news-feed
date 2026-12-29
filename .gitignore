@@ -7,5 +7,8 @@ node_modules/
 # The Worker's local settings for `npm run dev:api`. Copy them from .dev.vars.example.
 .dev.vars
 
+# Local secrets, such as fetcher/.env with the YouTube API key. Copy them from .env.example.
+.env
+
 # macOS
 .DS_Store

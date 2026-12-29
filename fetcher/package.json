@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Fetches the sources people follow and stores their new items in D1. Runs on a schedule in GitHub Actions.",
   "scripts": {
-    "try": "node src/try.ts",
+    "try": "node --env-file-if-exists=.env src/try.ts",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

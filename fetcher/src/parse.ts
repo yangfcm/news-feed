@@ -14,12 +14,14 @@ export type ParsedItem = {
   excerpt: string | null;
   imageUrl: string | null;
   audioUrl: string | null;
+  /** YouTube's id for the video; null for any other source. */
+  videoId: string | null;
   /** Seconds. */
   duration: number | null;
 };
 
 export type ParsedFeed = {
-  format: "rss" | "atom";
+  format: "rss" | "atom" | "youtube";
   title: string;
   /** The source's own home page. */
   siteUrl: string | null;
@@ -183,6 +185,7 @@ export function parseFeed(xml: string, { baseUrl, now = new Date() }: { baseUrl?
       excerpt: words,
       imageUrl: absolute(first(raw.image, body.image ?? "", feedImage), baseUrl) || null,
       audioUrl: absolute(raw.audio, baseUrl) || null,
+      videoId: null,
       duration: durationToSeconds(raw.duration),
     });
   }
