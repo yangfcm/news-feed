@@ -18,7 +18,8 @@ export function SignInForm() {
 
   // Signed in, whether just now or from an earlier visit: move on.
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user)
+      router.replace(user.emailVerified ? "/account" : "/verify-email/");
   }, [user, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -75,6 +76,12 @@ export function SignInForm() {
           required
           disabled={busy}
         />
+        <Link
+          href="/forgot-password/"
+          className="-mt-2 self-end text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+        >
+          Forgot your password?
+        </Link>
         {error ? <FormMessage>{error}</FormMessage> : null}
         <Button type="submit" size="lg" disabled={busy}>
           {busy ? "Signing in…" : "Sign in"}

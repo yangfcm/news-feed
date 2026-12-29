@@ -21,7 +21,8 @@ export function SignUpForm() {
   // Someone already signed in has nothing to do here. Not while this form is making the
   // account, which would leave before the verification email is sent.
   useEffect(() => {
-    if (user && !busy) router.replace("/");
+    if (user && !busy)
+      router.replace(user.emailVerified ? "/account/" : "/verify-email");
   }, [user, busy, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -48,8 +49,10 @@ export function SignUpForm() {
         password,
       );
       // The account exists now; if the email fails to send, it can be sent again later.
-      await sendVerification(credential.user).catch(() => {});
-      router.replace("/");
+      await sendVerification(credential.user).catch((err) => {
+        console.error("Couldn't send the verification email", err);
+      });
+      router.replace("/verify-email/");
     } catch (err) {
       setError(authErrorMessage(err));
       setBusy(false);

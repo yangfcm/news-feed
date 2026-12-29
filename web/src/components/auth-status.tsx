@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { signOut } from "firebase/auth";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useAuthUser } from "@/hooks/use-auth-user";
-import { getFirebaseAuth } from "@/lib/firebase";
 
-/** Who is signed in, for the home page. Lesson 7 moves this to a page of its own. */
+/** The home page's way in: sign in or sign up, or, once signed in, on to the account page. */
 export function AuthStatus() {
   const user = useAuthUser();
 
@@ -34,18 +32,9 @@ export function AuthStatus() {
       <p>
         Signed in as <span className="font-medium">{user.email}</span>.
       </p>
-      <p className="text-muted-foreground">
-        {user.emailVerified
-          ? "Your email is verified."
-          : "Your email isn't verified yet. Check your inbox for the link."}
-      </p>
-      <Button
-        size="lg"
-        variant="outline"
-        onClick={() => void signOut(getFirebaseAuth()!)}
-      >
-        Sign out
-      </Button>
+      <Link href="/account/" className={buttonVariants({ size: "lg" })}>
+        Go to your account
+      </Link>
     </div>
   );
 }
