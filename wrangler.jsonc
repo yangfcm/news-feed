@@ -16,13 +16,13 @@
       "binding": "DB",
       "database_name": "news-feed",
       // 部署前换成 `wrangler d1 create news-feed` 给出的 id。本地开发用这个占位值就行。
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "630d307e-f50f-4408-9c0e-3f215a3b7763",
       "migrations_dir": "worker/migrations"
     }
   ],
   "vars": {
     // The Firebase project whose ID tokens the API accepts. Not a secret. Locally, .dev.vars
     // overrides it.
-    "FIREBASE_PROJECT_ID": ""
+    "FIREBASE_PROJECT_ID": "news-feed-b2334"
   }
 }
