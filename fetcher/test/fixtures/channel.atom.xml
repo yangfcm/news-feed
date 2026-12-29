@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <title>Example Channel</title>
+  <link rel="self" href="https://videos.example/feed"/>
+  <link rel="alternate" href="https://videos.example/channel"/>
+  <entry>
+    <id>yt:video:abc123</id>
+    <title>A video</title>
+    <link rel="alternate" href="https://videos.example/watch?v=abc123"/>
+    <published>2026-12-28T10:00:00+00:00</published>
+    <media:group>
+      <media:thumbnail url="https://img.example/abc123.jpg" width="480" height="360"/>
+      <media:description>What the video is about.</media:description>
+    </media:group>
+  </entry>
+  <entry>
+    <id>tag:videos.example,2026:2</id>
+    <title type="html">An &lt;em&gt;updated&lt;/em&gt; post</title>
+    <link href="https://videos.example/posts/2"/>
+    <updated>2026-12-27T10:00:00Z</updated>
+    <summary type="html">&lt;p&gt;Only an updated date.&lt;/p&gt;</summary>
+  </entry>
+</feed>

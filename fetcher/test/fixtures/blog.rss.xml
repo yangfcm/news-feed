@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>Example &amp; Co Blog</title>
+    <link>https://blog.example/</link>
+    <atom:link href="https://blog.example/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Second post</title>
+      <link>https://blog.example/posts/2</link>
+      <guid isPermaLink="false">post-2</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 +1100</pubDate>
+      <description><![CDATA[<p>Read <a href="/x">this <em>great</em></a> piece &mdash; it&#8217;s short.</p><img src="https://img.example/2.jpg">]]></description>
+    </item>
+    <item>
+      <title>First post</title>
+      <link>/posts/1</link>
+      <pubDate>Mon, 28 Dec 2026 09:00:00 GMT</pubDate>
+      <content:encoded><![CDATA[<p>Full text wins over the description.</p>]]></content:encoded>
+      <description>Short description.</description>
+    </item>
+    <item>
+      <title>Second post, listed twice</title>
+      <link>https://blog.example/posts/2</link>
+      <guid isPermaLink="false">post-2</guid>
+      <pubDate>Tue, 29 Dec 2026 09:00:00 +1100</pubDate>
+    </item>
+    <item>
+      <title>No address</title>
+      <description>Dropped: there is nothing to link to.</description>
+    </item>
+  </channel>
+</rss>
