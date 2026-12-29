@@ -11,3 +11,7 @@ DEV_ALLOWED_ORIGIN=http://localhost:3000
 # for requests to localhost only, and set FIREBASE_PROJECT_ID=demo-news-feed above.
 # Never put this in wrangler.jsonc.
 # FIREBASE_AUTH_EMULATOR=true
+
+# A YouTube Data API key, for adding YouTube channels. The same key as fetcher/.env. In
+# production it is a secret: npx wrangler secret put YOUTUBE_API_KEY --config wrangler.jsonc
+YOUTUBE_API_KEY=
