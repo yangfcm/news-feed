@@ -2,6 +2,15 @@
   "name": "news-feed",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-05-03",
+  "assets": {
+    // The website, built by `npm run build`. Cloudflare serves these files itself.
+    "directory": "./web/out",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // Only these requests run the Worker first; every other one is served from web/out.
+    "run_worker_first": ["/api/*"]
+  },
   "d1_databases": [
     {
       "binding": "DB",

@@ -11,9 +11,14 @@ export const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-/** Host and port of the Firebase Auth emulator, for local development only. */
+/**
+ * Host and port of the Firebase Auth emulator. Only used in development, as with
+ * NEXT_PUBLIC_API_ORIGIN: a deployed site must talk to the real Firebase.
+ */
 export const authEmulatorHost =
-  process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST;
+  process.env.NODE_ENV === "development"
+    ? process.env.NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_HOST
+    : undefined;
 
 export const authConfigured = Boolean(
   firebaseConfig.apiKey &&

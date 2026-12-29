@@ -6,7 +6,9 @@
     "dev": "wrangler dev --config ../wrangler.jsonc",
     "migrate:local": "wrangler d1 migrations apply DB --local --config ../wrangler.jsonc",
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "migrate:remote": "wrangler d1 migrations apply DB --remote --config ../wrangler.jsonc",
+    "deploy": "wrangler deploy --config ../wrangler.jsonc"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261127.1",

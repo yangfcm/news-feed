@@ -9,6 +9,9 @@
     "test": "npm test --prefix worker",
     "typecheck": "npm run typecheck --prefix worker && npm run typecheck --prefix web",
     "lint": "npm run lint --prefix web",
-    "check": "npm test && npm run typecheck && npm run lint && npm run build --prefix web"
+    "check": "npm test && npm run typecheck && npm run lint && npm run build --prefix web",
+    "build": "([ -d worker/node_modules ] || npm ci --prefix worker) && ([ -d web/node_modules ] || npm ci --prefix web) && npm run build --prefix web",
+    "db:migrate:remote": "npm run migrate:remote --prefix worker",
+    "deploy": "npm run build && npm run deploy --prefix worker"
   }
 }

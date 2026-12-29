@@ -3,7 +3,15 @@
 // because FIREBASE_AUTH_EMULATOR is on and the requests are for localhost.
 
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
 import { createTestHarness, unstable_splitSqlQuery } from "wrangler";
@@ -13,6 +21,12 @@ import { claims, PROJECT, unsigned } from "./helpers.ts";
 const ORIGIN = "http://localhost:3000";
 const ROOT = join(import.meta.dirname, "..");
 
+// A stand-in for web/out: one page and the 404 page, so the tests don't need a website build.
+const ASSETS = mkdtempSync(join(tmpdir(), "news-feed-assets-"));
+mkdirSync(join(ASSETS, "signin"));
+writeFileSync(join(ASSETS, "signin", "index.html"), "<p>sign in page</p>");
+writeFileSync(join(ASSETS, "404.html"), "<p>site 404 page</p>");
+
 const server = createTestHarness({
   root: ROOT,
   workers: [
@@ -21,6 +35,14 @@ const server = createTestHarness({
         name: "news-feed-test",
         main: "src/index.ts",
         compatibility_date: "2026-05-03",
+        // As in wrangler.jsonc, with the stand-in files.
+        assets: {
+          directory: ASSETS,
+          binding: "ASSETS",
+          html_handling: "auto-trailing-slash",
+          not_found_handling: "404-page",
+          run_worker_first: ["/api/*"],
+        },
         d1_databases: [
           {
             binding: "DB",
@@ -54,7 +76,11 @@ before(async () => {
   }
 });
 
-after(() => server.close());
+// after(() => server.close());
+after(async () => {
+  await server.close();
+  rmSync(ASSETS, { recursive: true, force: true });
+});
 
 beforeEach(async () => {
   await db.prepare("DELETE FROM users").run();
@@ -93,13 +119,33 @@ const userCount = async () =>
     ?.n;
 
 describe("GET /api/health", () => {
-  it("reports the Worker up, with the number of users", async () => {
-    const health = () => call({ url: "http://localhost:8787/api/health" });
-    const { status, body } = await health();
-    assert.equal(status, 200);
-    assert.deepEqual(body, { ok: true, users: 0 });
+  it("reports the Worker up, and nothing about the users", async () => {
     await call({ token: tokenFor("u1") });
-    assert.equal((await health()).body.users, 1);
+    const { status, body } = await call({
+      url: "http://localhost:8787/api/health",
+    });
+    assert.equal(status, 200);
+    assert.deepEqual(body, { ok: true });
+  });
+});
+
+describe("routing", () => {
+  it("serves a page from the website's files", async () => {
+    const response = await server.fetch("http://localhost:8787/signin/");
+    assert.equal(response.status, 200);
+    assert.match(await response.text(), /sign in page/);
+  });
+  it("answers a page that doesn't exist with the site's 404 page", async () => {
+    const response = await server.fetch("http://localhost:8787/no-such-page/");
+    assert.equal(response.status, 404);
+    assert.match(await response.text(), /site 404 page/);
+  });
+  it("answers an unknown API path with JSON", async () => {
+    const { status, body } = await call({
+      url: "http://localhost:8787/api/nothing",
+    });
+    assert.equal(status, 404);
+    assert.equal(body.error, "not_found");
   });
 });
 

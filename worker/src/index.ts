@@ -9,6 +9,8 @@ import { syncUser } from "./users";
 
 export interface Env {
   DB: D1Database;
+  /** The website's files in web/out. */
+  ASSETS: Fetcher;
   /** The Firebase project whose ID tokens are accepted. */
   FIREBASE_PROJECT_ID: string;
   /** "true" accepts the Firebase Auth emulator's unsigned tokens, for requests to localhost only. */
@@ -22,11 +24,14 @@ const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
+
+    // A page that doesn't exist: the files answer it with the site's 404 page.
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+
     if (url.pathname === "/api/health") {
-      const row = await env.DB.prepare(
-        "SELECT count(*) AS users FROM users",
-      ).first<{ users: number }>();
-      return Response.json({ ok: true, users: row?.users });
+      // Reaches the database without telling the world anything, such as how many users there are.
+      await env.DB.prepare("SELECT 1").first();
+      return json({ ok: true }, 200, null);
     }
 
     const cors = corsHeaders(request, env);

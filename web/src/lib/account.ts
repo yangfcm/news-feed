@@ -92,7 +92,10 @@ export type AccountResult =
   | { ok: false; error: "email_not_verified" | "email_in_use" | "unavailable" };
 
 /** Where the API is: the same origin, unless NEXT_PUBLIC_API_ORIGIN points `npm run dev` at `npm run dev:api`. */
-const API_ORIGIN = process.env.NEXT_PUBLIC_API_ORIGIN ?? "";
+const API_ORIGIN =
+  process.env.NODE_ENV === "development"
+    ? (process.env.NEXT_PUBLIC_API_ORIGIN ?? "")
+    : "";
 
 /**
  * Ask the Worker for the signed-in user, sending their Firebase ID token. The Worker checks the
