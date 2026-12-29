@@ -1,22 +1,11 @@
-# Secrets. YT_API_KEY lives here; never commit it. See .env.example.
-.env
-.env.local
-
-# Installed by the news-feed skill on first run (package-lock.json is committed).
+# Dependencies, installed by `npm run setup` into worker/ and web/.
 node_modules/
+
+# Wrangler's local state: the local D1 database and the dev server's cache.
+.wrangler/
+
+# The Worker's local settings for `npm run dev:api`. Copy them from .dev.vars.example.
+.dev.vars
 
 # macOS
 .DS_Store
-._*
-
-# Claude Code local overrides
-.claude/settings.local.json
-
-# Your sources and digests (source.json, data/). Keep them out of this repo, or make
-# content/ a git repo of its own; see README.md.
-/content/
-
-# Wrangler (Cloudflare) local state
-.wrangler/
-
-.dev.vars

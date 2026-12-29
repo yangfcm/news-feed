@@ -2,9 +2,13 @@
   "name": "news-feed",
   "private": true,
   "scripts": {
+    "setup": "npm ci --prefix worker && npm ci --prefix web",
     "dev": "npm run dev --prefix web",
     "dev:api": "npm run dev --prefix worker",
     "db:migrate:local": "npm run migrate:local --prefix worker",
-    "test": "npm test --prefix worker"
+    "test": "npm test --prefix worker",
+    "typecheck": "npm run typecheck --prefix worker && npm run typecheck --prefix web",
+    "lint": "npm run lint --prefix web",
+    "check": "npm test && npm run typecheck && npm run lint && npm run build --prefix web"
   }
 }

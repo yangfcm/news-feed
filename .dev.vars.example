@@ -1,12 +1,13 @@
 # Settings for the Worker under `npm run dev:api`. Copy to .dev.vars, which is gitignored.
 # They override the vars in wrangler.jsonc, on your machine only.
 
-# The Firebase project whose ID tokens the API accepts.
-FIREBASE_PROJECT_ID=demo-news-feed
-
-# Accept the Firebase Auth emulator's unsigned tokens. Only for requests to localhost.
-# Never put this in wrangler.jsonc.
-FIREBASE_AUTH_EMULATOR=true
+# The Firebase project whose ID tokens the API accepts: its project ID in the Firebase console.
+FIREBASE_PROJECT_ID=your-firebase-project-id
 
 # Lets the website on http://localhost:3000 call the API on port 8787.
 DEV_ALLOWED_ORIGIN=http://localhost:3000
+
+# Only with the Firebase Auth emulator instead of a real project: accept its unsigned tokens,
+# for requests to localhost only, and set FIREBASE_PROJECT_ID=demo-news-feed above.
+# Never put this in wrangler.jsonc.
+# FIREBASE_AUTH_EMULATOR=true
