@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddSubscriptionForm } from "@/components/subscriptions/add-subscription-form";
 import { SubscriptionItem } from "@/components/subscriptions/subscription-item";
 import { useAuthUser } from "@/hooks/use-auth-user";
+import { clearItemCache } from "@/lib/items";
 import {
   ApiError,
   errorMessage,
@@ -99,6 +100,8 @@ export function SubscriptionsPage() {
     : list;
 
   function onAdded(added: Subscription): string {
+    // The reading pages show sources by these names and categories: ask again next time.
+    clearItemCache();
     if (list.some((s) => s.feedId === added.feedId))
       return `You already follow ${added.title}.`;
     setSubscriptions(sortByTitle([...list, added]));
@@ -106,12 +109,14 @@ export function SubscriptionsPage() {
   }
 
   function onChanged(changed: Subscription) {
+    clearItemCache();
     setSubscriptions(
       sortByTitle(list.map((s) => (s.feedId === changed.feedId ? changed : s))),
     );
   }
 
   function onRemoved(feedId: string) {
+    clearItemCache();
     setSubscriptions(list.filter((s) => s.feedId !== feedId));
   }
 
