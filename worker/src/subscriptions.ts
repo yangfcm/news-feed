@@ -35,6 +35,10 @@ export type Subscription = {
   fetchedAt: string | null;
   /** Why the last fetch failed, if it did. */
   lastError: string | null;
+  /** How many items the source has. */
+  itemCount: number;
+  /** When its newest item was published; null when it has none yet. */
+  latestItemAt: string | null;
 };
 
 type Row = {
@@ -50,20 +54,28 @@ type Row = {
   created_at: string;
   fetched_at: string | null;
   last_error: string | null;
+  item_count: number;
+  latest_item_at: string | null;
 };
 
 const SELECT = `SELECT s.feed_id, f.slug, f.type, f.url, s.title AS custom_title, f.title AS source_title, f.site_url,
-  f.image_url, s.categories, s.created_at, f.fetched_at, f.last_error
+  f.image_url, s.categories, s.created_at, f.fetched_at, f.last_error,
+  (SELECT count(*) FROM items WHERE feed_id = f.id) AS item_count,
+  (SELECT max(published_at) FROM items WHERE feed_id = f.id) AS latest_item_at
   FROM subscriptions s JOIN feeds f ON f.id = s.feed_id`;
 
-function toSubscription(row: Row): Subscription {
-  let categories: string[] = [];
+/** Categories as stored, a JSON list; none when it can't be read, rather than failing. */
+export function categoriesOf(stored: string): string[] {
   try {
-    const parsed: unknown = JSON.parse(row.categories);
-    if (Array.isArray(parsed)) categories = parsed.filter((c): c is string => typeof c === "string");
+    const parsed: unknown = JSON.parse(stored);
+    return Array.isArray(parsed) ? parsed.filter((c): c is string => typeof c === "string") : [];
   } catch {
-    // Unreadable categories: show none rather than fail the list.
+    return [];
   }
+}
+
+function toSubscription(row: Row): Subscription {
+  const categories = categoriesOf(row.categories);
   return {
     feedId: row.feed_id,
     slug: row.slug,
@@ -78,6 +90,8 @@ function toSubscription(row: Row): Subscription {
     subscribedAt: row.created_at,
     fetchedAt: row.fetched_at,
     lastError: row.last_error,
+    itemCount: row.item_count,
+    latestItemAt: row.latest_item_at,
   };
 }
 

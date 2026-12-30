@@ -5,12 +5,16 @@
 //   GET /api/me                           The signed-in user, made on their first visit.
 //   GET, POST /api/subscriptions          The user's subscriptions; follow a source.
 //   PATCH, DELETE /api/subscriptions/:id  Change or stop following a subscription.
+//   GET /api/calendar                     How many items each day has.
+//   GET /api/days/:date                   A day's items.
+//   GET /api/sources/:slug/items          A source's items, a page at a time.
 //
 // Every route but /api/health needs a Firebase ID token for a verified email, sent as
 // Authorization: Bearer <token>.
 
 import { authenticate } from "./auth.ts";
 import { corsHeaders, error, json } from "./http.ts";
+import { calendar, day, sourceItems } from "./items.ts";
 import { addSubscription, listSubscriptions, removeSubscription, updateSubscription } from "./subscriptions.ts";
 
 export interface Env {
@@ -45,10 +49,9 @@ export default {
     const cors = corsHeaders(request, env.DEV_ALLOWED_ORIGIN);
     if (request.method === "OPTIONS" && cors) return new Response(null, { status: 204, headers: cors });
 
-    // /api/me, /api/subscriptions or /api/subscriptions/<id>, with or without a trailing slash.
-    const [route, id, extra] = url.pathname.replace(/\/+$/, "").split("/").slice(2);
-    const allowed =
-      route === "me" && !id ? ["GET"] : route === "subscriptions" && !extra ? (id ? ["PATCH", "DELETE"] : ["GET", "POST"]) : null;
+    // The path after /api/, with or without a trailing slash: route, then an id, then what of it.
+    const [route, id, extra, ...rest] = url.pathname.replace(/\/+$/, "").split("/").slice(2);
+    const allowed = rest.length ? null : methodsFor(route, id, extra);
     if (!allowed) return error(404, "not_found", undefined, cors);
     if (!allowed.includes(request.method)) return error(405, "method_not_allowed", undefined, { ...cors, Allow: allowed.join(", ") });
 
@@ -57,6 +60,17 @@ export default {
     const userId = auth.user.id;
 
     if (route === "me") return json({ user: auth.user }, 200, cors);
+    if (route === "calendar") return calendar(url, env.DB, userId, cors);
+    if (route === "days") return day(url, env.DB, userId, id, cors);
+    if (route === "sources") {
+      let slug: string;
+      try {
+        slug = decodeURIComponent(id);
+      } catch {
+        return error(404, "not_subscribed", undefined, cors);
+      }
+      return sourceItems(url, env.DB, userId, slug, cors);
+    }
     if (!id && request.method === "GET") return listSubscriptions(env.DB, userId, cors);
     if (!id) {
       const deps = { youtube: { key: env.YOUTUBE_API_KEY, apiBase: env.YOUTUBE_API_BASE } };
@@ -67,3 +81,13 @@ export default {
     return removeSubscription(env.DB, userId, feedId, cors);
   },
 } satisfies ExportedHandler<Env>;
+
+/** The methods a path takes, or null when there is no such path. */
+function methodsFor(route: string | undefined, id: string | undefined, extra: string | undefined): string[] | null {
+  if (route === "me" && !id) return ["GET"];
+  if (route === "subscriptions" && !extra) return id ? ["PATCH", "DELETE"] : ["GET", "POST"];
+  if (route === "calendar" && !id) return ["GET"];
+  if (route === "days" && id && !extra) return ["GET"];
+  if (route === "sources" && id && extra === "items") return ["GET"];
+  return null;
+}
