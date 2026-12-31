@@ -32,7 +32,7 @@ export function VerifyEmail() {
         if (user.emailVerified) {
           // The ID token also still says "unverified" until it is refreshed.
           await user.getIdToken(true);
-          router.replace("/account/");
+          router.replace("/");
         } else if (!quiet) {
           setMessage({
             tone: "error",
@@ -49,7 +49,7 @@ export function VerifyEmail() {
   useEffect(() => {
     if (!user) return;
     if (user.emailVerified) {
-      router.replace("/account/");
+      router.replace("/");
       return;
     }
     // Coming back to this tab from the email is the usual moment the address was just verified.

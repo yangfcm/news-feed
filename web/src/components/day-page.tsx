@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { User } from "firebase/auth";
-import { AuthStatus } from "@/components/auth-status";
 import { FormMessage } from "@/components/auth/auth-shell";
 import { DateCalendar } from "@/components/date-calendar";
 import { DayHeading } from "@/components/day-heading";
@@ -12,22 +11,21 @@ import { EntryViews } from "@/components/entry-views";
 import { PageShell } from "@/components/page-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { ViewSwitcher } from "@/components/view-switcher";
 import { useApi } from "@/hooks/use-api";
-import { useAuthUser } from "@/hooks/use-auth-user";
 import { useBrowserToday } from "@/hooks/use-browser-today";
+import { useSignedInUser } from "@/hooks/use-signed-in-user";
 import { isDateString } from "@/lib/format";
 import { dayHref, getDay, type Day } from "@/lib/items";
 import { toFilterItem } from "@/lib/filters";
 
 /** The home page: a day's items, today unless the address asks for another with ?date=. */
 export function DayPage() {
-  const user = useAuthUser();
+  const user = useSignedInUser();
   const asked = useSearchParams().get("date");
   const today = useBrowserToday();
 
-  if (user === null) return <Welcome />;
   if (!user || !today) return <Loading />;
 
   const date = isDateString(asked) ? asked : today;
@@ -47,7 +45,7 @@ function SignedInDay({ user, date, isToday }: { user: User; date: string; isToda
         ) : (
           <div className="flex flex-col items-start gap-4">
             <FormMessage>{day.message}</FormMessage>
-            <Button onClick={day.retry} className="cursor-pointer">
+            <Button onClick={day.retry}>
               Try again
             </Button>
           </div>
@@ -126,24 +124,5 @@ function Loading() {
     <PageShell>
       <p className="text-muted-foreground">Loading…</p>
     </PageShell>
-  );
-}
-
-/** For a visitor who isn't signed in. */
-function Welcome() {
-  return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-4 py-12">
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-xl">News Feed</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-4">
-          <p className="text-sm text-muted-foreground">
-            Follow podcasts, YouTube channels and blogs, and read what they publish day by day.
-          </p>
-          <AuthStatus />
-        </CardContent>
-      </Card>
-    </main>
   );
 }

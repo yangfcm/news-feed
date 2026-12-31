@@ -4,6 +4,7 @@ import { AccountLink } from "@/components/account-link";
 import { Logo } from "@/components/logo";
 import { ModeToggle } from "@/components/mode-toggle";
 import { NavigationProgressBar } from "@/components/navigation-progress";
+import { SignedIn } from "@/components/signed-in";
 import { SourcesLink } from "@/components/sources-link";
 import { ThemeColorPicker } from "@/components/theme-color-picker";
 import { TodayLink } from "@/components/today-link";
@@ -17,11 +18,13 @@ export function SiteHeader() {
           <span className="hidden sm:inline">News Feed</span>
         </Link>
         <div className="flex items-center gap-2">
-          {/* It reads the page's ?date=, which a static page only knows in the browser. */}
-          <Suspense fallback={<TodayLink active={false} />}>
-            <TodayLink />
-          </Suspense>
-          <SourcesLink />
+          <SignedIn>
+            {/* It reads the page's ?date=, which a static page only knows in the browser. */}
+            <Suspense fallback={<TodayLink active={false} />}>
+              <TodayLink />
+            </Suspense>
+            <SourcesLink />
+          </SignedIn>
           <ThemeColorPicker />
           <ModeToggle />
           <AccountLink />

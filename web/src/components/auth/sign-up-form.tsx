@@ -22,7 +22,7 @@ export function SignUpForm() {
   // account, which would leave before the verification email is sent.
   useEffect(() => {
     if (user && !busy)
-      router.replace(user.emailVerified ? "/account/" : "/verify-email");
+      router.replace(user.emailVerified ? "/" : "/verify-email");
   }, [user, busy, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {

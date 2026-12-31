@@ -32,6 +32,8 @@ function messageFor(code: string, serverMessage: unknown): string {
       return "A name is up to 100 characters.";
     case "not_subscribed":
       return "You don't follow this source any more. Reload the page.";
+    case "email_in_use":
+      return "Another account on this site already uses this email address.";
     case "invalid_date":
       return "That isn't a date.";
     default:

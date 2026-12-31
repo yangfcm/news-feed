@@ -19,7 +19,7 @@ export function SignInForm() {
   // Signed in, whether just now or from an earlier visit: move on.
   useEffect(() => {
     if (user)
-      router.replace(user.emailVerified ? "/account" : "/verify-email/");
+      router.replace(user.emailVerified ? "/" : "/verify-email/");
   }, [user, router]);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
