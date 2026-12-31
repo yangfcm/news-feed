@@ -2,8 +2,9 @@
   "name": "news-feed",
   "private": true,
   "scripts": {
-    "setup": "npm ci --prefix worker && npm ci --prefix fetcher && npm ci --prefix web",
-    "dev": "npm run dev --prefix web",
+    "setup": "npm ci && npm ci --prefix worker && npm ci --prefix fetcher && npm ci --prefix web",
+    "dev": "concurrently --kill-others --names api,web --prefix-colors blue,green npm:dev:api npm:dev:web",
+    "dev:web": "npm run dev --prefix web",
     "dev:api": "npm run dev --prefix worker",
     "db:migrate:local": "npm run migrate:local --prefix worker",
     "test": "npm test --prefix worker && npm test --prefix fetcher",
@@ -13,5 +14,8 @@
     "build": "([ -d worker/node_modules ] || npm ci --prefix worker) && ([ -d web/node_modules ] || npm ci --prefix web) && npm run build --prefix web",
     "db:migrate:remote": "npm run migrate:remote --prefix worker",
     "deploy": "npm run build && npm run deploy --prefix worker"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
   }
 }

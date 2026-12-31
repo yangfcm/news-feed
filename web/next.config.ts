@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // cacheComponents and partialPrefetching, which create-next-app turns on, are not supported
   // with output: "export", so they are left out.
   turbopack: {
+    // The repository root has a lockfile too, which Next.js would otherwise take for the root.
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
