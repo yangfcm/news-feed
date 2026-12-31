@@ -1,6 +1,7 @@
 // One run of the fetcher: every followed source that is due, a few at a time. Each source's new
 // items and its status are written together, in one request to the database.
 
+import { isStale } from "../../shared/stale.ts";
 import type { Database } from "./db.ts";
 import { fetchSource, SkipError } from "./fetch-source.ts";
 import {
@@ -31,6 +32,8 @@ export type RunOptions = {
   fetch?: typeof fetch;
   youtubeKey: string | null;
   now?: Date;
+  /** Only sources never fetched, or not in the last 12 hours. */
+  onlyStale?: boolean;
   /** Told about each source as it is done. */
   onOutcome?: (outcome: Outcome) => void;
 };
@@ -103,7 +106,10 @@ export async function fetchAll(
   options: RunOptions,
 ): Promise<Outcome[]> {
   const now = options.now ?? new Date();
-  const due = (await followedFeeds(db)).filter((feed) => isDue(feed, now));
+  const due = (await followedFeeds(db)).filter(
+    (feed) =>
+      isDue(feed, now) && (!options.onlyStale || isStale(feed.fetched_at, now)),
+  );
   const outcomes: Outcome[] = [];
   let next = 0;
   async function worker() {

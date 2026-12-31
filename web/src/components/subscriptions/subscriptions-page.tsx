@@ -105,7 +105,9 @@ export function SubscriptionsPage() {
     if (list.some((s) => s.feedId === added.feedId))
       return `You already follow ${added.title}.`;
     setSubscriptions(sortByTitle([...list, added]));
-    return `Added ${added.title}. Its items will appear after the next fetch.`;
+    return added.fetchedAt
+      ? `Added ${added.title}.`
+      : `Added ${added.title}. Its items usually appear within a few minutes.`;
   }
 
   function onChanged(changed: Subscription) {

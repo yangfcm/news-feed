@@ -15,3 +15,6 @@ DEV_ALLOWED_ORIGIN=http://localhost:3000
 # A YouTube Data API key, for adding YouTube channels. The same key as fetcher/.env. In
 # production it is a secret: npx wrangler secret put YOUTUBE_API_KEY --config wrangler.jsonc
 YOUTUBE_API_KEY=
+
+# GITHUB_DISPATCH_TOKEN is for production only: it starts the workflow that writes to the real D1.
+# Locally, after adding a source: npm run fetch:local --prefix fetcher -- --stale

@@ -5,12 +5,19 @@ on:
   schedule:
     # Every 12 hours, at 17 minutes past, UTC.
     - cron: "17 */12 * * *"
-  # Adds a "Run workflow" button on the Actions page, to fetch now.
+  # Adds a "Run workflow" button on the Actions page, to fetch now. The Worker starts it too, with
+  # only_stale, when someone follows a source that is new or out of date.
   workflow_dispatch:
+    inputs:
+      only_stale:
+        description: Only sources not fetched in the last 12 hours
+        type: boolean
+        default: false
 
-# One run at a time: a run that starts while another is going waits for it to finish.
+# One run of each kind at a time; stale sources don't wait for a full run. GitHub keeps only the
+# latest waiting run, which is fine: it fetches every stale source, not just the one it was started for.
 concurrency:
-  group: fetch
+  group: ${{ inputs.only_stale && 'fetch-stale' || 'fetch' }}
   cancel-in-progress: false
 
 permissions:
@@ -28,7 +35,7 @@ jobs:
           cache: npm
           cache-dependency-path: fetcher/package-lock.json
       - run: npm ci --prefix fetcher
-      - run: npm run fetch --prefix fetcher
+      - run: npm run fetch --prefix fetcher ${{ inputs.only_stale && '-- --stale' || '' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

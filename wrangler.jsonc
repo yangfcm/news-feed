@@ -23,6 +23,10 @@
   "vars": {
     // The Firebase project whose ID tokens the API accepts. Not a secret. Locally, .dev.vars
     // overrides it.
-    "FIREBASE_PROJECT_ID": "news-feed-b2334"
+    "FIREBASE_PROJECT_ID": "news-feed-b2334",
+    // Where the fetch workflow is. Following a new or out-of-date source starts it, with the secret
+    // GITHUB_DISPATCH_TOKEN: a fine-grained token for this repository with Actions: read and write.
+    // npx wrangler secret put GITHUB_DISPATCH_TOKEN --config wrangler.jsonc
+    "GITHUB_REPOSITORY": "yangfcm/news-feed"
   }
 }

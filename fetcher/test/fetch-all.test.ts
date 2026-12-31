@@ -211,6 +211,24 @@ describe("fetchAll", () => {
     assert.equal(blog.fetched_at, "2026-12-30T06:00:00Z");
   });
 
+  it("fetches only sources never fetched or 12 hours old, when asked", async () => {
+    await db.batch([
+      { sql: "UPDATE feeds SET fetched_at = '2026-12-29T12:00:00Z' WHERE id = 'blog'" },
+      { sql: "UPDATE feeds SET fetched_at = '2026-12-29T12:00:01Z' WHERE id = 'pod'" },
+      // Old enough, but it keeps failing and isn't due yet.
+      { sql: "UPDATE feeds SET fetched_at = '2026-12-29T10:00:00Z', error_count = 5 WHERE id = 'broken'" },
+      // Old, but still followed by nobody.
+      { sql: "UPDATE feeds SET fetched_at = '2026-12-01T00:00:00Z' WHERE id = 'nobody'" },
+    ]);
+    const outcomes = await fetchAll(db, {
+      fetch: network({ ...feeds, ...youtubeApi }).fn,
+      youtubeKey: "key",
+      now: NOW,
+      onlyStale: true,
+    });
+    assert.deepEqual(outcomes.map((o) => o.id).sort(), ["blog", "yt"]);
+  });
+
   it("skips YouTube without a key, without counting it as a failure", async () => {
     const outcomes = await fetchAll(db, {
       fetch: network(feeds).fn,

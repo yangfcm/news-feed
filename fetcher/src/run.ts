@@ -3,6 +3,8 @@
 //   npm run fetch --prefix fetcher           the real D1, as GitHub Actions does every 6 hours
 //   npm run fetch:local --prefix fetcher     the local D1 that `npm run dev:api` uses
 //
+// With `-- --stale` after either, only sources never fetched, or not in the last 12 hours.
+//
 // The real D1 needs CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN and D1_DATABASE_ID; YouTube
 // channels need YOUTUBE_API_KEY. Locally they come from fetcher/.env, in Actions from Secrets.
 
@@ -12,6 +14,7 @@ import { d1Http, localD1Path, openSqlite, type Database } from "./db.ts";
 import { fetchAll, type Outcome } from "./fetch-all.ts";
 
 const local = process.argv.includes("--local");
+const onlyStale = process.argv.includes("--stale");
 
 function required(name: string): string {
   const value = process.env[name]?.trim();
@@ -49,6 +52,7 @@ const LABEL: Record<Outcome["result"], string> = {
 const started = Date.now();
 const outcomes = await fetchAll(db, {
   youtubeKey,
+  onlyStale,
   onOutcome: (o) => {
     const detail =
       o.result === "added" ? `+${o.added}` : o.error ? `: ${o.error}` : "";

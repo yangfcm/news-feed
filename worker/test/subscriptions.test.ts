@@ -19,6 +19,9 @@ const rss = (title: string, item = "<item><title>Post</title><link>https://blog.
 
 // What the stand-in server answers, by path. youtubeCalls counts calls to the fake API.
 let youtubeCalls = 0;
+// Requests to start the fetch workflow, and what the fake GitHub answers.
+let dispatches: { auth?: string; body: unknown }[] = [];
+let githubStatus = 204;
 const pages: Record<string, () => { status?: number; type?: string; body: string; location?: string }> = {
   "/blog.xml": () => ({ type: "application/rss+xml", body: rss("Example Blog") }),
   "/same-name.xml": () => ({ type: "application/rss+xml", body: rss("Example Blog") }),
@@ -48,7 +51,15 @@ const pages: Record<string, () => { status?: number; type?: string; body: string
   },
 };
 
-const stand_in = createServer((req, res) => {
+const DISPATCH_PATH = "/gh/repos/owner/repo/actions/workflows/fetch.yml/dispatches";
+
+const stand_in = createServer(async (req, res) => {
+  if (req.method === "POST" && req.url === DISPATCH_PATH) {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    dispatches.push({ auth: req.headers.authorization, body: JSON.parse(body) });
+    return res.writeHead(githubStatus).end();
+  }
   const page = pages[new URL(req.url ?? "/", "http://x").pathname];
   if (!page) return res.writeHead(404).end();
   const { status = 200, type = "text/plain", body, location } = page();
@@ -71,6 +82,9 @@ const server = createTestHarness({
           FIREBASE_AUTH_EMULATOR: "true",
           YOUTUBE_API_KEY: "test-key",
           YOUTUBE_API_BASE: `${BASE}/yt`,
+          GITHUB_DISPATCH_TOKEN: "test-token",
+          GITHUB_REPOSITORY: "owner/repo",
+          GITHUB_API_BASE: `${BASE}/gh`,
         },
       },
     },
@@ -97,6 +111,8 @@ beforeEach(async () => {
   await db.prepare("DELETE FROM feeds").run();
   await db.prepare("DELETE FROM users").run();
   youtubeCalls = 0;
+  dispatches = [];
+  githubStatus = 204;
 });
 
 const tokenFor = (sub: string) => unsigned(claims({ sub, email: `${sub}@example.com` }));
@@ -211,6 +227,62 @@ describe("POST /api/subscriptions", () => {
     assert.equal((await call("POST", "", { body: "not json" })).body.error, "invalid_body");
     assert.equal((await add(`${BASE}/blog.xml`, { categories: "Tech" })).body.error, "invalid_categories");
     assert.equal(await count("feeds"), 0);
+  });
+});
+
+describe("following a source starts a fetch", () => {
+  // The Worker asks GitHub after it has answered.
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 300));
+
+  it("when the source is new", async () => {
+    await add(`${BASE}/blog.xml`);
+    await settle();
+    assert.deepEqual(dispatches, [{ auth: "Bearer test-token", body: { ref: "main", inputs: { only_stale: "true" } } }]);
+  });
+
+  const fetchedHoursAgo = (hours: number) =>
+    db
+      .prepare("UPDATE feeds SET fetched_at = ?1")
+      .bind(new Date(Date.now() - hours * 3600_000).toISOString().replace(/\.\d{3}Z$/, "Z"))
+      .run();
+
+  it("when it was last fetched over 12 hours ago, such as after everyone stopped following it", async () => {
+    const { feedId } = (await add(`${BASE}/blog.xml`)).body.subscription;
+    await call("DELETE", `/${feedId}`);
+    await settle();
+    dispatches = [];
+    await fetchedHoursAgo(13);
+    assert.equal((await add(`${BASE}/blog.xml`, {}, "bob")).body.subscription.feedId, feedId);
+    await settle();
+    assert.equal(dispatches.length, 1);
+  });
+
+  it("but not when it was fetched in the last 12 hours", async () => {
+    await add(`${BASE}/blog.xml`);
+    await settle();
+    dispatches = [];
+    await fetchedHoursAgo(11);
+    assert.equal((await add(`${BASE}/blog.xml`, {}, "bob")).status, 201);
+    await settle();
+    assert.deepEqual(dispatches, []);
+  });
+
+  it("nor when the user follows it already, or it can't be added", async () => {
+    await add(`${BASE}/blog.xml`);
+    await settle();
+    dispatches = [];
+    assert.equal((await add(`${BASE}/blog.xml`)).status, 200);
+    assert.equal((await add(`${BASE}/missing`)).status, 502);
+    await settle();
+    assert.deepEqual(dispatches, []);
+  });
+
+  it("and still follows it when GitHub refuses", async () => {
+    githubStatus = 403;
+    assert.equal((await add(`${BASE}/blog.xml`)).status, 201);
+    await settle();
+    assert.equal(dispatches.length, 1);
+    assert.equal(await count("subscriptions"), 1);
   });
 });
 

@@ -7,6 +7,7 @@
 //   PATCH  /api/subscriptions/:feedId  Change { title?, categories? }. title null: the source's own.
 //   DELETE /api/subscriptions/:feedId  Stop following. The source and its items stay, for others.
 
+import { isStale } from "../../shared/stale.ts";
 import { isoSeconds } from "./helper.ts";
 import { error, json, readJsonObject } from "./http.ts";
 import { findOrCreateFeed, type FeedDeps, type FeedError, type FeedType } from "./feeds.ts";
@@ -149,6 +150,8 @@ export async function addSubscription(
   userId: string,
   deps: FeedDeps,
   cors: Record<string, string> | null,
+  /** Called when the source followed is new, or its items are out of date. */
+  onStaleSource?: () => void,
 ): Promise<Response> {
   const body = await readJsonObject(request);
   if (!body || typeof body.url !== "string") return error(400, "invalid_body", "Send { url, categories? }.", cors);
@@ -159,10 +162,12 @@ export async function addSubscription(
   if ("error" in found) return error(STATUS[found.error.error], found.error.error, found.error.message, cors);
 
   // Following it already: answer with the subscription as it is, categories untouched.
+  const now = deps.now ?? new Date();
   const result = await db
     .prepare("INSERT INTO subscriptions (user_id, feed_id, categories, created_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT DO NOTHING")
-    .bind(userId, found.feed.id, JSON.stringify(categories), isoSeconds(deps.now ?? new Date()))
+    .bind(userId, found.feed.id, JSON.stringify(categories), isoSeconds(now))
     .run();
+  if (result.meta.changes && isStale(found.feed.fetched_at, now)) onStaleSource?.();
   const row = await one(db, userId, found.feed.id);
   return json({ subscription: toSubscription(row!) }, result.meta.changes ? 201 : 200, cors);
 }
