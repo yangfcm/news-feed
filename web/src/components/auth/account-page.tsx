@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signOut } from "firebase/auth";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { fetchAccount, type AccountResult } from "@/lib/account";
 import { getFirebaseAuth } from "@/lib/firebase";
@@ -81,9 +80,6 @@ export function AccountPage() {
           </>
         }
       >
-        <Link href="/subscriptions/" className={buttonVariants({ size: "lg" })}>
-          Manage subscriptions
-        </Link>
         {signOutButton}
       </AuthShell>
     );
