@@ -7,6 +7,8 @@
     "try": "node --env-file-if-exists=.env src/try.ts",
     "fetch": "node --env-file-if-exists=.env src/run.ts",
     "fetch:local": "node --env-file-if-exists=.env src/run.ts --local",
+    "cleanup": "node --env-file-if-exists=.env src/run-cleanup.ts",
+    "cleanup:local": "node --env-file-if-exists=.env src/run-cleanup.ts --local",
     "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },

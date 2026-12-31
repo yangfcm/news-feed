@@ -9,37 +9,13 @@
 // channels need YOUTUBE_API_KEY. Locally they come from fetcher/.env, in Actions from Secrets.
 
 import { appendFileSync } from "node:fs";
-import { join } from "node:path";
-import { d1Http, localD1Path, openSqlite, type Database } from "./db.ts";
 import { fetchAll, type Outcome } from "./fetch-all.ts";
+import { openDatabase } from "./open.ts";
 
 const local = process.argv.includes("--local");
 const onlyStale = process.argv.includes("--stale");
 
-function required(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) {
-    console.error(
-      `${name} is not set: put it in fetcher/.env, or in the environment`,
-    );
-    process.exit(1);
-  }
-  return value;
-}
-
-let db: Database & { close?(): void };
-if (local) {
-  const path = localD1Path(join(import.meta.dirname, "..", ".."));
-  console.log(`Local D1: ${path}`);
-  db = await openSqlite(path);
-} else {
-  db = d1Http({
-    accountId: required("CLOUDFLARE_ACCOUNT_ID"),
-    databaseId: required("D1_DATABASE_ID"),
-    token: required("CLOUDFLARE_API_TOKEN"),
-  });
-}
-
+const db = await openDatabase(local);
 const youtubeKey = process.env.YOUTUBE_API_KEY?.trim() || null;
 const LABEL: Record<Outcome["result"], string> = {
   added: "new",
