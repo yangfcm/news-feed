@@ -104,7 +104,7 @@ export function SignUpForm() {
           disabled={busy}
         />
         {error ? <FormMessage>{error}</FormMessage> : null}
-        <Button type="submit" size="lg" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy} className="brand">
           {busy ? "Creating account…" : "Create account"}
         </Button>
       </form>

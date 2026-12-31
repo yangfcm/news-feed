@@ -62,7 +62,7 @@ export function ForgotPasswordForm() {
             disabled={busy}
           />
           {error ? <FormMessage>{error}</FormMessage> : null}
-          <Button type="submit" size="lg" disabled={busy}>
+          <Button type="submit" size="lg" disabled={busy} className="brand">
             {busy ? "Sending…" : "Send reset link"}
           </Button>
         </form>

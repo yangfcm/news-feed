@@ -8,8 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useAuthUser } from "@/hooks/use-auth-user";
 import { cn } from "@/lib/utils";
 
-const ACCOUNT_PAGES = ["/account", "/subscriptions"];
-
 /** The account page. Nothing until someone is signed in. */
 export function AccountLink() {
   const user = useAuthUser();
@@ -17,7 +15,7 @@ export function AccountLink() {
 
   if (!user) return null;
 
-  const active = ACCOUNT_PAGES.some((page) => pathname.startsWith(page));
+  const active = pathname.startsWith("/account");
   const label = `Account (${user.email})`;
   return (
     <Tooltip>

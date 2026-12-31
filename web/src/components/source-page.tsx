@@ -86,7 +86,7 @@ function SourceHeading({ page, total }: { page: Page; total?: number }) {
           ) : null}
         </h1>
         <div className="flex shrink-0 items-center gap-2 py-0.5">
-          <ViewSwitcher scope="source" />
+          {page.items.length ? <ViewSwitcher scope="source" /> : null}
           <SidebarMenu />
         </div>
       </div>
@@ -130,7 +130,7 @@ function SourceEntries({ user, slug, first }: { user: User; slug: string; first:
   }
 
   if (!items.length) {
-    return <p className="text-muted-foreground">Nothing from this source yet. Its items are fetched every 12 hours.</p>;
+    return <p className="text-muted-foreground">Nothing from this source yet.</p>;
   }
 
   return (

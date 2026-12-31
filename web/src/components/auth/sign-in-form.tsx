@@ -83,7 +83,7 @@ export function SignInForm() {
           Forgot your password?
         </Link>
         {error ? <FormMessage>{error}</FormMessage> : null}
-        <Button type="submit" size="lg" disabled={busy}>
+        <Button type="submit" size="lg" disabled={busy} className="brand">
           {busy ? "Signing in…" : "Sign in"}
         </Button>
       </form>

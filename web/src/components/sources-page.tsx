@@ -11,6 +11,7 @@ import { useApi } from "@/hooks/use-api";
 import { useSignedInUser } from "@/hooks/use-signed-in-user";
 import { countLabel } from "@/lib/format";
 import { listSubscriptions } from "@/lib/subscriptions";
+import { cn } from "@/lib/utils";
 
 /** Every source the user follows, each a link to its items. */
 export function SourcesPage() {
@@ -26,7 +27,7 @@ export function SourcesPage() {
             <Badge variant="secondary">{countLabel(sources.data.length, "source")}</Badge>
           ) : null}
         </div>
-        <Link href="/subscriptions/" className={buttonVariants({ variant: "outline" })}>
+        <Link href="/subscriptions/" className={cn(buttonVariants({ variant: "outline" }))}>
           <SettingsIcon data-icon="inline-start" />
           Manage
         </Link>

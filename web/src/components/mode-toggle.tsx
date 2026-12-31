@@ -18,8 +18,8 @@ export function ModeToggle() {
         aria-label={label}
       >
         {/* Driven by the `dark` class so the right icon shows before hydration. */}
-        <SunIcon className="dark:hidden" />
-        <MoonIcon className="hidden dark:block" />
+        <SunIcon className="text-brand-text dark:hidden" />
+        <MoonIcon className="hidden text-brand-text dark:block" />
       </TooltipTrigger>
       <TooltipContent side="bottom">{label}</TooltipContent>
     </Tooltip>

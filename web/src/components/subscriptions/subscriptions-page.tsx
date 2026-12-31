@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormMessage } from "@/components/auth/auth-shell";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { AddSubscriptionForm } from "@/components/subscriptions/add-subscription-form";
 import { SubscriptionItem } from "@/components/subscriptions/subscription-item";
@@ -141,12 +140,7 @@ export function SubscriptionsPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-10">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Subscriptions</h1>
-        <Link href="/account/" className={buttonVariants({ variant: "ghost" })}>
-          Account
-        </Link>
-      </div>
+      <h1 className="text-2xl font-semibold">Subscriptions</h1>
 
       <Card>
         <CardHeader>
