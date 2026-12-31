@@ -13,7 +13,7 @@ export function ModeToggle() {
   return (
     <Tooltip>
       <TooltipTrigger
-        render={<Button variant="outline" size="icon" className="cursor-pointer" />}
+        render={<Button variant="outline" size="icon" />}
         onClick={() => setTheme(next)}
         aria-label={label}
       >

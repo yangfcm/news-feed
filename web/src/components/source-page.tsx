@@ -47,7 +47,7 @@ export function SourcePage() {
         ) : (
           <div className="flex flex-col items-start gap-4">
             <FormMessage>{first.message}</FormMessage>
-            <Button onClick={first.retry} className="cursor-pointer">
+            <Button onClick={first.retry}>
               Try again
             </Button>
           </div>
@@ -142,7 +142,7 @@ function SourceEntries({ user, slug, first }: { user: User; slug: string; first:
       {failed ? (
         <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           Couldn&apos;t load more items.
-          <Button variant="outline" size="sm" onClick={load} className="cursor-pointer">
+          <Button variant="outline" size="sm" onClick={load}>
             Retry
           </Button>
         </p>

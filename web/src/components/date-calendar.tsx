@@ -50,7 +50,7 @@ export function DateCalendar({ user, selected }: { user: User; selected: string 
       disabled={(date) => !available.has(toDateString(date))}
       modifiers={{ hasContent: days.map((d) => parseDateString(d.date)) }}
       modifiersClassNames={{
-        hasContent: "font-semibold [&_button]:font-semibold [&_button]:cursor-pointer",
+        hasContent: "font-semibold [&_button]:font-semibold",
       }}
       onSelect={(date) => router.push(dayHref(toDateString(date)))}
       aria-busy={counts.status === "loading"}

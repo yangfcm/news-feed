@@ -46,7 +46,7 @@ export function CategoryInput({
               key={category}
               type="button"
               onClick={() => add(category)}
-              className="rounded-full border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="cursor-pointer rounded-full border px-2 py-0.5 text-xs text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               + {category}
             </button>

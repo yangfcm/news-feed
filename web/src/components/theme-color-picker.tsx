@@ -47,7 +47,7 @@ export function ThemeColorPicker() {
       <Tooltip>
         <TooltipTrigger
           render={
-            <DropdownMenuTrigger render={<Button variant="outline" size="icon" className="cursor-pointer" />} />
+            <DropdownMenuTrigger render={<Button variant="outline" size="icon" />} />
           }
           aria-label={LABEL}
         >

@@ -129,7 +129,7 @@ export function SubscriptionsPage() {
       onClick={() => setCategory(value)}
       aria-pressed={shownCategory === value}
       className={cn(
-        "rounded-full border px-3 py-1 text-sm",
+        "cursor-pointer rounded-full border px-3 py-1 text-sm",
         shownCategory === value
           ? "border-primary bg-primary text-primary-foreground"
           : "hover:bg-muted",

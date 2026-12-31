@@ -52,7 +52,7 @@ export function ViewSwitcher({ scope }: { scope: ViewScope }) {
                     variant={selected ? "default" : "outline"}
                     aria-pressed={selected}
                     aria-label={label}
-                    className="brand cursor-pointer"
+                    className="brand"
                   />
                 }
                 onClick={() => setView(scope, option)}
@@ -69,7 +69,7 @@ export function ViewSwitcher({ scope }: { scope: ViewScope }) {
       </ButtonGroup>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="outline" aria-label="View" className="cursor-pointer sm:hidden" />}
+          render={<Button variant="outline" aria-label="View" className="sm:hidden" />}
         >
           <CurrentIcon data-icon="inline-start" />
           <ChevronDownIcon data-icon="inline-end" />

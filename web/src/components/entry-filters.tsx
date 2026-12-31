@@ -77,7 +77,7 @@ export function EntryFilters() {
         <CardTitle>Filters</CardTitle>
         {/* Always laid out, only hidden, so the header is the same height with or without it. */}
         <CardAction className={active ? undefined : "invisible"}>
-          <Button variant="ghost" size="xs" onClick={clear} className="cursor-pointer">
+          <Button variant="ghost" size="xs" onClick={clear}>
             Clear
           </Button>
         </CardAction>

@@ -36,7 +36,7 @@ export function SourcesPage() {
       ) : sources.status === "error" ? (
         <div className="flex flex-col items-start gap-4">
           <FormMessage>{sources.message}</FormMessage>
-          <Button onClick={sources.retry} className="cursor-pointer">
+          <Button onClick={sources.retry}>
             Try again
           </Button>
         </div>

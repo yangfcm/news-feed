@@ -28,7 +28,7 @@ export function SidebarMenu() {
       <Tooltip>
         <TooltipTrigger
           render={
-            <PopoverTrigger render={<Button variant="outline" size="icon" className="cursor-pointer lg:hidden" />} />
+            <PopoverTrigger render={<Button variant="outline" size="icon" className="lg:hidden" />} />
           }
           aria-label={LABEL}
         >
